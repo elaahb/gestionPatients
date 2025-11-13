@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout/main-layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier un Patient - Gestion des Patients</title>
+</head>
+<style>
+    /* Styles Premium pour le Formulaire d'Édition de Patient - Thème Vert Médical */
+:root {
+  /* Palette de couleurs principale - Inspirée de Thymeleaf */
+  --primary-50: #f0fdf4;
+  --primary-100: #dcfce7;
+  --primary-200: #bbf7d0;
+  --primary-300: #86efac;
+  --primary-400: #4ade80;
+  --primary-500: #22c55e;
+  --primary-600: #16a34a;
+  --primary-700: #15803d;
+  --primary-800: #166534;
+  --primary-900: #14532d;
+  --primary-950: #052e16;
+  
+  /* Palette de couleurs secondaire */
+  --secondary-50: #ecfdf5;
+  --secondary-100: #d1fae5;
+  --secondary-200: #a7f3d0;
+  --secondary-300: #6ee7b7;
+  --secondary-400: #34d399;
+  --secondary-500: #10b981;
+  --secondary-600: #059669;
+  --secondary-700: #047857;
+  --secondary-800: #065f46;
+  --secondary-900: #064e3b;
+  --secondary-950: #022c22;
+  
+  /* Couleurs d'accentuation */
+  --accent-success: #10b981;
+  --accent-success-light: #d1fae5;
+  --accent-warning: #f59e0b;
+  --accent-warning-light: #fef3c7;
+  --accent-danger: #ef4444;
+  --accent-danger-light: #fee2e2;
+  --accent-info: #0ea5e9;
+  --accent-info-light: #e0f2fe;
+  
+  /* Couleurs neutres */
+  --neutral-50: #f8fafc;
+  --neutral-100: #f1f5f9;
+  --neutral-200: #e2e8f0;
+  --neutral-300: #cbd5e1;
+  --neutral-400: #94a3b8;
+  --neutral-500: #64748b;
+  --neutral-600: #475569;
+  --neutral-700: #334155;
+  --neutral-800: #1e293b;
+  --neutral-900: #0f172a;
+  --neutral-950: #020617;
+  
+  /* Variables de design */
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius: 8px;
+  --border-radius-md: 12px;
+  --border-radius-lg: 16px;
+  
+  --shadow-xs: 0 1px 2px rgba(2, 44, 34, 0.05);
+  --shadow-sm: 0 2px 4px rgba(2, 44, 34, 0.05);
+  --shadow: 0 4px 6px -1px rgba(2, 44, 34, 0.1), 0 2px 4px -2px rgba(2, 44, 34, 0.1);
+  --shadow-md: 0 6px 16px -1px rgba(2, 44, 34, 0.1), 0 2px 4px -2px rgba(2, 44, 34, 0.1);
+  --shadow-lg: 0 10px 25px -3px rgba(2, 44, 34, 0.1), 0 4px 6px -4px rgba(2, 44, 34, 0.1);
+  
+  --transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  
+  /* Typographie */
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Styles généraux */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--neutral-50);
+  color: var(--neutral-800);
+}
+
+/* En-tête de page */
+.h3.text-gray-800 {
+  color: var(--primary-800) !important;
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+.h3.text-gray-800::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-600) 0%, var(--primary-500) 100%);
+
+}
+
+/* Boutons d'action */
+.btn-info {
+  background: linear-gradient(135deg, var(--accent-info) 0%, #0891b2 100%) !important;
+  border-color: var(--accent-info) !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3), 0 0 0 1px rgba(14, 165, 233, 0.1) !important;
+  transition: var(--transition-bounce) !important;
+}
+
+.btn-info:hover {
+  background: linear-gradient(135deg, #0891b2 0%, var(--accent-info) 100%) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 6px 15px rgba(14, 165, 233, 0.4), 0 0 0 1px rgba(14, 165, 233, 0.2) !important;
+}
+
+.btn-secondary {
+  background: linear-gradient(135deg, var(--neutral-600) 0%, var(--neutral-700) 100%) !important;
+  border-color: var(--neutral-600) !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(71, 85, 105, 0.3), 0 0 0 1px rgba(71, 85, 105, 0.1) !important;
+  transition: var(--transition-bounce) !important;
+}
+
+.btn-secondary:hover {
+  background: linear-gradient(135deg, var(--neutral-700) 0%, var(--neutral-600) 100%) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 6px 15px rgba(71, 85, 105, 0.4), 0 0 0 1px rgba(71, 85, 105, 0.2) !important;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%) !important;
+  border-color: var(--primary-600) !important;
+  color: white !important;
+  box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3), 0 0 0 1px rgba(22, 163, 74, 0.1) !important;
+  transition: var(--transition-bounce) !important;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-600) 100%) !important;
+  transform: translateY(-3px) !important;
+  box-shadow: 0 6px 15px rgba(22, 163, 74, 0.4), 0 0 0 1px rgba(22, 163, 74, 0.2) !important;
+}
+
+.btn {
+  border-radius: var(--border-radius) !important;
+  font-weight: 500 !important;
+  position: relative !important;
+  overflow: hidden !important;
+  letter-spacing: 0.3px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  border: none !important;
+  padding: 0.625rem 1.25rem !important;
+  font-size: 0.875rem !important;
+  z-index: 1 !important;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(-100%) rotate(45deg);
+  transition: var(--transition);
+  z-index: -1;
+}
+
+.btn:hover::before {
+  transform: translateX(100%) rotate(45deg);
+}
+
+.btn-sm {
+  padding: 0.5rem 0.875rem !important;
+  font-size: 0.75rem !important;
+}
+
+.btn i {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 0.9rem;
+}
+
+.btn:hover i {
+  transform: scale(1.3);
+}
+
+/* Carte principale */
+.card.shadow {
+  border: none !important;
+  border-radius: var(--border-radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  overflow: hidden !important;
+  transition: var(--transition) !important;
+  background-color: white !important;
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.card.shadow:hover {
+
+  transform: translateY(-5px) !important;
+}
+
+.card.shadow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    rgba(22, 163, 74, 0.02) 0%, 
+    rgba(16, 185, 129, 0.02) 50%, 
+    rgba(22, 163, 74, 0.02) 100%);
+  opacity: 0;
+  transition: var(--transition);
+  z-index: -1;
+}
+
+.card.shadow:hover::before {
+  opacity: 1;
+}
+
+/* En-tête de carte */
+.card-header {
+  background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-800) 100%) !important;
+  color: white !important;
+  border-bottom: none !important;
+  padding: 1.25rem 1.5rem !important;
+}
+
+.card-header h6 {
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+  font-size: 1.1rem !important;
+  margin: 0 !important;
+  color: white !important;
+}
+
+.text-primary {
+  color: white !important;
+}
+
+/* Corps de carte */
+.card-body {
+  padding: 2rem 1.75rem !important;
+  background-color: white !important;
+}
+
+/* Formulaire */
+.form-label {
+  font-weight: 500 !important;
+  color: var(--neutral-700) !important;
+  margin-bottom: 0.5rem !important;
+  font-size: 0.9rem !important;
+}
+
+.form-control {
+  border: 1px solid var(--neutral-200) !important;
+  border-radius: var(--border-radius) !important;
+  padding: 0.75rem 1rem !important;
+  font-size: 0.95rem !important;
+  transition: var(--transition) !important;
+  background-color: var(--neutral-50) !important;
+  color: var(--neutral-800) !important;
+}
+
+.form-control:focus {
+  border-color: var(--primary-500) !important;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.15) !important;
+  background-color: white !important;
+}
+
+.form-control:hover {
+  border-color: var(--primary-400) !important;
+}
+
+.text-danger {
+  color: var(--accent-danger) !important;
+  font-weight: bold !important;
+}
+
+.invalid-feedback {
+  color: var(--accent-danger) !important;
+  font-size: 0.8rem !important;
+  margin-top: 0.25rem !important;
+  font-weight: 500 !important;
+}
+
+/* Espacement */
+.mb-3 {
+  margin-bottom: 1.5rem !important;
+}
+
+.mb-4 {
+  margin-bottom: 2rem !important;
+}
+
+.me-2 {
+  margin-right: 0.75rem !important;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Effet de focus sur les entrées */
+.form-control:focus-visible {
+  outline: none !important;
+}
+
+/* Effet de focus sur les boutons */
+.btn:focus-visible {
+  outline: none !important;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.3) !important;
+}
+
+/* Effet de sélection de texte */
+::selection {
+  background-color: var(--primary-200) !important;
+  color: var(--primary-800) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .d-sm-flex {
+    flex-direction: column !important;
+    gap: 1rem !important;
+  }
+  
+  .d-sm-inline-block {
+    display: block !important;
+    width: 100% !important;
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .card-body {
+    padding: 1.5rem 1.25rem !important;
+  }
+  
+  .h3.text-gray-800 {
+    font-size: 1.5rem !important;
+  }
+}
+
+/* Effet de vague au clic */
+.btn-ripple {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.btn-ripple::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.5);
+  opacity: 0;
+  border-radius: 100%;
+  transform: scale(1, 1) translate(-50%, -50%);
+  transform-origin: 50% 50%;
+}
+
+.btn-ripple:focus:not(:active)::after {
+  animation: ripple 1s ease-out;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0, 0) translate(-50%, -50%);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(20, 20) translate(-50%, -50%);
+    opacity: 0;
+  }
+}
+
+/* Effet de survol sur les boutons */
+.btn-hover-effect {
+  position: relative !important;
+  z-index: 1 !important;
+}
+
+.btn-hover-effect::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s ease;
+}
+
+.btn-hover-effect:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Effet de survol sur les champs de formulaire */
+.input-hover-effect {
+  transition: var(--transition) !important;
+}
+
+.input-hover-effect:hover {
+  border-color: var(--primary-400) !important;
+}
+
+/* Effet de survol sur les étiquettes */
+.label-hover-effect {
+  transition: var(--transition) !important;
+}
+
+.label-hover-effect:hover {
+  color: var(--primary-600) !important;
+}
+
+/* Effet de chargement */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading {
+  background: linear-gradient(90deg, var(--neutral-100) 0%, var(--primary-100) 50%, var(--neutral-100) 100%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+  border-radius: var(--border-radius);
+}
+
+/* Effet de survol sur les cartes */
+.hover-lift {
+  transition: var(--transition-bounce) !important;
+}
+
+.hover-lift:hover {
+  transform: translateY(-10px) !important;
+
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--neutral-100);
+
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, var(--primary-300), var(--primary-400));
+
+  border: 2px solid var(--neutral-100);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, var(--primary-400), var(--primary-500));
+}
+</style>
+<body>
+<div>
+    <a th:href="@{/patients/list}" class="btn btn-secondary">Retour à la liste</a>
+</div>
+
+<div class="container">
+    <h2>Modifier un Patient</h2>
+    <form th:action="@{/patients/update}" th:object="${patient}" method="post">
+        <input type="hidden" th:field="*{codeP}" />
+
+        <div class="form-group">
+            <label for="nomP">Nom *</label>
+            <input type="text" th:field="*{nomP}" id="nomP" class="form-control" required />
+            <div th:if="${#fields.hasErrors('nomP')}" th:errors="*{nomP}" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="prenomP">Prénom *</label>
+            <input type="text" th:field="*{prenomP}" id="prenomP" class="form-control" required />
+            <div th:if="${#fields.hasErrors('prenomP')}" th:errors="*{prenomP}" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="numeroP">Téléphone</label>
+            <input type="text" th:field="*{numeroP}" id="numeroP" class="form-control" />
+            <div th:if="${#fields.hasErrors('numeroP')}" th:errors="*{numeroP}" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" th:field="*{email}" id="email" class="form-control" />
+            <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Mettre à jour</button>
+            <a th:href="@{/patients/list}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

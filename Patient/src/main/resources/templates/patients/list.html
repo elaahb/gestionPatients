@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Patients - Gestion des Patients</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.0/css/bootstrap.min.css}" />
+    <script th:src="@{/webjars/bootstrap/5.3.0/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/webjars/jquery/3.6.0/jquery.min.js}"></script>
+    <link rel="stylesheet" th:href="@{/webjars/font-awesome/6.4.0/css/all.min.css}" />
+    <style>
+/* Styles Premium pour le Système de Gestion des Patients - Thème Bleu Avancé */
+:root {
+  --primary-color: #22c55e;         /* Vert principal */
+  --primary-dark: #15803d;          /* Vert foncé */
+  --primary-light: #bbf7d0;         /* Vert clair */
+  --primary-ultra-light: #f0fdf4;   /* Vert très clair */
+  --secondary-color: #16a34a;       /* Vert secondaire */
+  --accent-color: #4ade80;          /* Accent vert */
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --info-color: #06b6d4;
+  --text-color: #1e293b;
+  --text-light: #64748b;
+  --text-ultra-light: #94a3b8;
+  --background: #f8fafc;
+  --card-bg: #ffffff;
+  --border-radius-sm: 6px;
+  --border-radius: 10px;
+  --border-radius-lg: 16px;
+  --box-shadow-sm: 0 2px 4px rgba(34, 197, 94, 0.05);
+  --box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+  --box-shadow-lg: 0 10px 25px rgba(34, 197, 94, 0.2);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Styles de base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: var(--background);
+  color: var(--text-color);
+  line-height: 1.6;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.05) 0%, transparent 70%),
+              radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.05) 0%, transparent 70%);
+  z-index: -1;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 2.5rem auto;
+  padding: 0 20px;
+}
+
+/* En-tête Stylisé */
+h1.h3 {
+  color: var(--primary-dark);
+  font-weight: 700;
+  position: relative;
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+  font-size: 1.75rem;
+  letter-spacing: -0.025em;
+}
+
+h1.h3::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 80px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  border-radius: 4px;
+}
+
+/* Stylisation des Cartes */
+.card {
+  border: none;
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--box-shadow);
+  overflow: hidden;
+  transition: var(--transition);
+  margin-bottom: 2rem;
+  background: var(--card-bg);
+  position: relative;
+  border: 1px solid rgba(37, 99, 235, 0.1);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(14, 165, 233, 0.05) 100%);
+  opacity: 0;
+  transition: var(--transition);
+  z-index: 0;
+}
+
+.card:hover {
+  box-shadow: var(--box-shadow-lg);
+  transform: translateY(-5px);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: white;
+  font-weight: 600;
+  padding: 1.25rem 1.75rem;
+  border-bottom: none;
+  letter-spacing: 0.5px;
+  font-size: 1.1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: var(--transition-slow);
+}
+
+.card:hover .card-header::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.card-header i {
+  margin-right: 10px;
+  font-size: 1.2rem;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+
+.card-body {
+  padding: 1.75rem;
+  background-color: var(--card-bg);
+  position: relative;
+  z-index: 1;
+}
+
+/* Stylisation du Tableau */
+.table-container {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  position: relative;
+}
+
+.table {
+  margin-bottom: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.table th {
+  background-color: var(--primary-ultra-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  letter-spacing: 0.75px;
+  padding: 1.25rem 1rem;
+  border: none;
+  position: relative;
+  transition: var(--transition);
+}
+
+.table th::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: var(--transition);
+}
+
+.table th:hover::after {
+  transform: scaleX(1);
+}
+
+.table td {
+  padding: 1.25rem 1rem;
+  vertical-align: middle;
+  border-top: none;
+  border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+  font-size: 0.95rem;
+  color: var(--text-color);
+  transition: var(--transition);
+}
+
+.table tbody tr {
+  transition: var(--transition);
+  position: relative;
+  background-color: var(--card-bg);
+}
+
+.table tbody tr:hover {
+  background-color: var(--primary-ultra-light);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Style pour état vide */
+.text-center {
+  padding: 2.5rem;
+  color: var(--text-light);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.text-center i {
+  font-size: 1.5rem;
+  color: var(--text-ultra-light);
+}
+
+/* Stylisation des Boutons */
+.btn {
+  border-radius: var(--border-radius);
+  font-weight: 500;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateX(-100%) rotate(45deg);
+  transition: var(--transition);
+}
+
+.btn:hover::before {
+  transform: translateX(100%) rotate(45deg);
+}
+
+
+.btn-info {
+  background: linear-gradient(135deg, var(--info-color) 0%, #0891b2 100%);
+  border-color: var(--info-color);
+  color: white;
+  box-shadow: 0 4px 10px rgba(6, 182, 212, 0.3);
+}
+
+.btn-info:hover {
+  background: linear-gradient(135deg, #0891b2 0%, var(--info-color) 100%);
+  border-color: #0891b2;
+  color: white;
+  box-shadow: 0 6px 15px rgba(6, 182, 212, 0.4);
+  transform: translateY(-3px);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+  border-color: var(--warning-color);
+  color: white;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #d97706 0%, var(--warning-color) 100%);
+  border-color: #d97706;
+  color: white;
+  box-shadow: 0 6px 15px rgba(245, 158, 11, 0.4);
+  transform: translateY(-3px);
+}
+
+.btn-sm {
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  margin-right: 8px;
+}
+
+/* Animation pour les boutons d'action */
+.btn i {
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-size: 0.9rem;
+}
+
+.btn:hover i {
+  transform: scale(1.3);
+}
+
+/* Badges pour les statuts */
+.badge {
+  padding: 0.35em 0.65em;
+  font-size: 0.75em;
+  font-weight: 600;
+  border-radius: 50rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-primary {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.badge-success {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.badge-warning {
+  background-color: var(--warning-color);
+  color: white;
+}
+
+.badge-danger {
+  background-color: var(--danger-color);
+  color: white;
+}
+
+/* Ajustements responsifs */
+@media (max-width: 992px) {
+  .container {
+    padding: 0 15px;
+  }
+  
+  h1.h3 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .d-flex {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .btn-primary {
+    width: 100%;
+  }
+  
+  .table thead {
+    display: none;
+  }
+  
+  .table, .table tbody, .table tr, .table td {
+    display: block;
+    width: 100%;
+  }
+  
+  .table tr {
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(37, 99, 235, 0.1);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-sm);
+    background-color: var(--card-bg);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .table tr::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+  }
+  
+  .table td {
+    text-align: right;
+    padding-left: 50%;
+    position: relative;
+    border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  
+  .table td:before {
+    content: attr(data-label);
+    position: absolute;
+    left: 1.5rem;
+    width: 45%;
+    padding-right: 10px;
+    white-space: nowrap;
+    text-align: left;
+    font-weight: 600;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+  }
+  
+  .table td:last-child {
+    border-bottom: none;
+    text-align: center;
+    padding-left: 1rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .btn-sm {
+    margin-right: 0;
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Effets de survol améliorés */
+.table tbody tr {
+  position: relative;
+  z-index: 1;
+}
+
+.table tbody tr::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light) 0%, transparent 100%);
+  opacity: 0;
+  transform: translateX(-100%);
+  transition: var(--transition);
+  z-index: -1;
+}
+
+.table tbody tr:hover::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Amélioration de l'accessibilité */
+.btn:focus, .table th:focus, .table td:focus {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Ajout d'un effet de pulsation pour le bouton d'ajout */
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(37, 99, 235, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+.btn-primary {
+  animation: pulse 2s infinite;
+}
+
+.btn-primary:hover {
+  animation: none;
+}
+
+/* Animations d'entrée */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+/* Barre de recherche stylisée */
+.search-container {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.search-input {
+  width: 100%;
+  padding: 0.75rem 1rem 0.75rem 3rem;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: var(--border-radius);
+  font-size: 1rem;
+  transition: var(--transition);
+  background-color: var(--card-bg);
+  color: var(--text-color);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+  transition: var(--transition);
+}
+
+.search-input:focus + .search-icon {
+  color: var(--primary-color);
+}
+
+/* Pagination stylisée */
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.page-item {
+  list-style: none;
+}
+
+.page-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--card-bg);
+  color: var(--text-color);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  transition: var(--transition);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.page-link:hover {
+  background-color: var(--primary-light);
+  color: var(--primary-dark);
+  border-color: var(--primary-color);
+}
+
+.page-item.active .page-link {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: white;
+  border-color: var(--primary-color);
+}
+
+.page-item.disabled .page-link {
+  background-color: var(--background);
+  color: var(--text-ultra-light);
+  border-color: rgba(37, 99, 235, 0.1);
+  cursor: not-allowed;
+}
+
+/* Tooltip personnalisé */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]:before {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-5px);
+  padding: 0.5rem 0.75rem;
+  background-color: var(--text-color);
+  color: white;
+  font-size: 0.75rem;
+  border-radius: var(--border-radius-sm);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+  z-index: 10;
+}
+
+[data-tooltip]:after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--text-color) transparent transparent transparent;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+}
+
+[data-tooltip]:hover:before,
+[data-tooltip]:hover:after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(-10px);
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-light);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary-color);
+}
+
+/* Effet de focus sur les lignes du tableau */
+.table tbody tr:focus-within {
+  background-color: var(--primary-ultra-light);
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+/* Statut en ligne/hors ligne */
+.status-indicator {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+.status-online {
+  background-color: var(--success-color);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.status-offline {
+  background-color: var(--text-ultra-light);
+}
+
+/* Effet de chargement */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.loading {
+  background: linear-gradient(90deg, var(--background) 0%, var(--primary-ultra-light) 50%, var(--background) 100%);
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Effet de notification */
+@keyframes notification {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--danger-color);
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  animation: notification 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Effet de flottement */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.float-animation {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Effet de sélection de texte */
+::selection {
+  background-color: var(--primary-light);
+  color: var(--primary-dark);
+}
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">Liste des Patients</h1>
+        
+    </div>
+
+    <!-- Tableau des patients -->
+    <div class="card">
+        <div class="card-header">Patients</div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Prénom</th>
+                    <th>Téléphone</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="patient : ${patients}">
+                    <td th:text="${patient.codeP}">1</td>
+                    <td th:text="${patient.nomP}">Nom</td>
+                    <td th:text="${patient.prenomP}">Prénom</td>
+                    <td th:text="${patient.numeroP}">00000000</td>
+                    <td th:text="${patient.email}">email@example.com</td>
+                    
+                    <td>
+                      <a th:href="@{/patients/listeSeance(nomp=${patient.nomP})}" class="btn btn-info btn-sm">
+    <i class="fas fa-eye"></i> Voir
+</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(patients)}">
+                    <td colspan="6" class="text-center">Aucun patient trouvé</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+    // Animation d'entrée pour les lignes du tableau
+    document.addEventListener('DOMContentLoaded', function() {
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach((row, index) => {
+            row.style.opacity = '0';
+            row.style.transform = 'translateY(20px)';
+            row.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            
+            setTimeout(() => {
+                row.style.opacity = '1';
+                row.style.transform = 'translateY(0)';
+            }, 100 * index);
+        });
+
+        // Fonctionnalité de recherche
+        const searchInput = document.getElementById('searchInput');
+        const table = document.getElementById('patientsTable');
+        const rows2 = table.getElementsByTagName('tr');
+
+        searchInput.addEventListener('keyup', function() {
+            const term = searchInput.value.toLowerCase();
+            
+            for (let i = 1; i < rows2.length; i++) {
+                let found = false;
+                const cells = rows2[i].getElementsByTagName('td');
+                
+                for (let j = 0; j < cells.length; j++) {
+                    const cellText = cells[j].textContent || cells[j].innerText;
+                    
+                    if (cellText.toLowerCase().indexOf(term) > -1) {
+                        found = true;
+                        break;
+                    }
+                }
+                
+                if (found) {
+                    rows2[i].style.display = '';
+                } else {
+                    rows2[i].style.display = 'none';
+                }
+            }
+        });
+
+        // Effet de survol amélioré
+        const tableRows = document.querySelectorAll('tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.01)';
+                this.style.zIndex = '5';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+                this.style.zIndex = '1';
+            });
+        });
+
+        // Animation pour les badges
+        const badges = document.querySelectorAll('.badge');
+        badges.forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.1)';
+            });
+            
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+    });
+
+    // Effet de notification
+    function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <div class="notification-icon">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+            </div>
+            <div class="notification-content">
+                <p>${message}</p>
+            </div>
+            <button class="notification-close">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 10);
+        
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }, 5000);
+        
+        notification.querySelector('.notification-close').addEventListener('click', () => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        });
+    }
+
+    // Style pour les notifications
+    const style = document.createElement('style');
+    style.textContent = `
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 350px;
+            border-left: 4px solid #2563eb;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-success {
+            border-left-color: #10b981;
+        }
+        
+        .notification-warning {
+            border-left-color: #f59e0b;
+        }
+        
+        .notification-error {
+            border-left-color: #ef4444;
+        }
+        
+        .notification-icon {
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .notification-success .notification-icon {
+            color: #10b981;
+        }
+        
+        .notification-warning .notification-icon {
+            color: #f59e0b;
+        }
+        
+        .notification-error .notification-icon {
+            color: #ef4444;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-content p {
+            margin: 0;
+            color: #1e293b;
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 5px;
+            margin-left: 10px;
+            transition: color 0.3s ease;
+        }
+        
+        .notification-close:hover {
+            color: #1e293b;
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Exemple d'utilisation de la notification
+    setTimeout(() => {
+        showNotification('Bienvenue dans le système de gestion des patients!');
+    }, 1000);
+</script>
+</body>
+</html>

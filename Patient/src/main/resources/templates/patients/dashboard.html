@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Patient | MediCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette de couleurs principale */
+            --primary-50: #f0fdf4;
+            --primary-100: #dcfce7;
+            --primary-200: #bbf7d0;
+            --primary-300: #86efac;
+            --primary-400: #4ade80;
+            --primary-500: #22c55e;
+            --primary-600: #16a34a;
+            --primary-700: #15803d;
+            --primary-800: #166534;
+            --primary-900: #14532d;
+            --primary-950: #052e16;
+
+            /* Palette de couleurs secondaire */
+            --secondary-50: #ecfdf5;
+            --secondary-100: #d1fae5;
+            --secondary-200: #a7f3d0;
+            --secondary-300: #6ee7b7;
+            --secondary-400: #34d399;
+            --secondary-500: #10b981;
+            --secondary-600: #059669;
+            --secondary-700: #047857;
+            --secondary-800: #065f46;
+            --secondary-900: #064e3b;
+            --secondary-950: #022c22;
+
+            /* Couleurs d'accentuation */
+            --accent-success: #10b981;
+            --accent-success-light: #d1fae5;
+            --accent-warning: #f59e0b;
+            --accent-warning-light: #fef3c7;
+            --accent-danger: #ef4444;
+            --accent-danger-light: #fee2e2;
+            --accent-info: #0ea5e9;
+            --accent-info-light: #e0f2fe;
+
+            /* Couleurs neutres */
+            --neutral-50: #f8fafc;
+            --neutral-100: #f1f5f9;
+            --neutral-200: #e2e8f0;
+            --neutral-300: #cbd5e1;
+            --neutral-400: #94a3b8;
+            --neutral-500: #64748b;
+            --neutral-600: #475569;
+            --neutral-700: #334155;
+            --neutral-800: #1e293b;
+            --neutral-900: #0f172a;
+            --neutral-950: #020617;
+
+            /* Variables de design */
+            --border-radius: 8px;
+            --border-radius-lg: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --font-sans: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--neutral-50);
+            color: var(--neutral-800);
+            padding-bottom: 2rem;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            color: white;
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 150px;
+            height: 150px;
+            background-image: url("data:image/svg+xml,%3Csvg width='150' height='150' viewBox='0 0 150 150' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M150 0L75 75L0 150V75L75 0H150Z' fill='rgba(255, 255, 255, 0.1)'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .dashboard-header h1 {
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .dashboard-header p {
+            margin-bottom: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .stat-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            height: 100%;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .stat-card .card-title {
+            color: var(--neutral-600);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-card .stat-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.75rem;
+            color: var(--primary-400);
+            opacity: 0.8;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover .stat-icon {
+            transform: scale(1.2) rotate(15deg);
+        }
+
+        .profile-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            border: none;
+        }
+
+        .profile-card .card-header {
+            background: linear-gradient(135deg, var(--secondary-600) 0%, var(--secondary-700) 100%);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 1rem 1.5rem;
+            border: none;
+        }
+
+        .profile-info {
+            padding: 1.5rem;
+        }
+
+        .profile-info p {
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-info i {
+            width: 24px;
+            margin-right: 0.75rem;
+            color: var(--primary-600);
+        }
+
+        .action-btn {
+            position: relative;
+            overflow: hidden;
+            border: none;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-600) 0%, var(--primary-700) 100%);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-700) 0%, var(--primary-800) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-600) 0%, var(--secondary-700) 100%);
+            border: none;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, var(--secondary-700) 0%, var(--secondary-800) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-action {
+            background-color: white;
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-200);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-action:hover {
+            background-color: var(--neutral-50);
+            color: var(--neutral-900);
+            border-color: var(--neutral-300);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .footer {
+            margin-top: 3rem;
+            padding: 1.5rem 0;
+            text-align: center;
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                padding: 1.5rem;
+            }
+
+            .stat-card .stat-value {
+                font-size: 2rem;
+            }
+
+            .action-section {
+                flex-direction: column;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .animate-delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .animate-delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .animate-delay-3 {
+            animation-delay: 0.3s;
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-heartbeat me-2"></i> MediCare
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">
+                        <i class="fas fa-home me-1"></i> Accueil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/patients/listeSeance(nomp=${patient.nomP})}">
+                        <i class="fas fa-calendar-check me-1"></i> Mes Séances
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/patients/login">
+                        <i class="fas fa-sign-out-alt me-1"></i> Déconnexion
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header animate-fade-in">
+        <h1>Bienvenue, <span th:text="${patient.prenomP + ' ' + patient.nomP}"></span> !</h1>
+        <p>Voici le résumé de votre suivi médical</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-4 animate-fade-in animate-delay-1">
+            <div class="stat-card">
+                    <span class="stat-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </span>
+                <h6 class="card-title">Profil</h6>
+                <div class="stat-value">
+                    <i class="fas fa-id-card me-2" style="font-size: 1.25rem; color: var(--primary-500);"></i>
+                    <span th:text="${patient.codeP}"></span>
+                </div>
+                <p class="text-muted">ID Patient</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 animate-fade-in animate-delay-2">
+            <div class="stat-card">
+                    <span class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </span>
+                <h6 class="card-title">Sessions</h6>
+                <div class="stat-value">
+                    <span th:text="${seanceCount}"></span>
+                </div>
+                <p class="text-muted">Séances complétées</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 animate-fade-in animate-delay-3">
+            <div class="stat-card">
+                    <span class="stat-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </span>
+                <h6 class="card-title">Traitements</h6>
+                <div class="stat-value">
+                    <span th:text="${soinCount}"></span>
+                </div>
+                <p class="text-muted">Types de soins différents</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Info -->
+    <div class="row mb-4">
+        <div class="col-lg-8 animate-fade-in">
+            <div class="profile-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-user-circle me-2"></i> Informations Personnelles</span>
+                    <a th:href="@{/patients/edit/{id}(id=${patient.codeP})}" class="btn btn-sm btn-light">
+                        <i class="fas fa-pencil-alt"></i> Modifier
+                    </a>
+                </div>
+                <div class="profile-info">
+                    <p><i class="fas fa-user"></i> <strong>Nom complet:</strong> <span th:text="${patient.prenomP + ' ' + patient.nomP}"></span></p>
+                    <p><i class="fas fa-phone"></i> <strong>Téléphone:</strong> <span th:text="${patient.numeroP}"></span></p>
+                    <p><i class="fas fa-envelope"></i> <strong>Email:</strong> <span th:text="${patient.email}"></span></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 animate-fade-in animate-delay-1">
+            <div class="profile-card">
+                <div class="card-header">
+                    <i class="fas fa-link me-2"></i> Liens Rapides
+                </div>
+                <div class="profile-info">
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/patients/listeSeance(nomp=${patient.nomP})}" class="btn btn-primary action-btn">
+                            <i class="fas fa-calendar-check"></i> Voir mes séances
+                        </a>
+                        <a href="#" class="btn btn-secondary action-btn">
+                            <i class="fas fa-calendar-plus"></i> Nouvelle réservation
+                        </a>
+                        <a href="/patients/login" class="btn btn-danger action-btn">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2025 MediCare. Tous droits réservés.</p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

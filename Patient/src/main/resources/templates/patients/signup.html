@@ -1,0 +1,554 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter un Patient</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #1db954;
+      --secondary-color: #00b894;
+      --accent-color: #85ffbd;
+      --light-green: #f0fff4;
+      --dark-green: #006d77;
+      --gradient-start: #00b894;
+      --gradient-end: #00d084;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa, #eef2f7);
+      font-family: 'Poppins', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    .container {
+      background-color: white;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.07);
+      padding: 40px;
+      margin: 60px auto;
+      max-width: 900px;
+    }
+
+    .form-header {
+      background: linear-gradient(45deg, var(--gradient-start), var(--gradient-end));
+      color: white;
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 40px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 184, 148, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-header::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 200%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: rotate(30deg);
+    }
+
+    .form-header h2 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      font-size: 2rem;
+    }
+
+    .form-header p {
+      margin-top: 10px;
+      opacity: 0.9;
+      font-size: 1rem;
+      font-weight: 300;
+    }
+
+    /* Modern Form Controls */
+    .form-control, .input-group-text {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      background-color: #f8fafb;
+      transition: all 0.3s ease;
+    }
+
+    .form-control {
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .form-control:focus {
+      box-shadow: none;
+      border-bottom: 2px solid var(--primary-color);
+      background-color: #fff;
+    }
+
+    /* Modern Label Design */
+    .form-label {
+      font-weight: 500;
+      color: #495057;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .form-floating label {
+      color: #6c757d;
+      padding: 0.75rem 0.75rem;
+      font-weight: 400;
+    }
+
+    .form-floating .form-control {
+      height: 60px;
+      border-radius: 12px;
+      padding-top: 1.5rem;
+    }
+
+    .form-floating .form-control:focus ~ label,
+    .form-floating .form-control:not(:placeholder-shown) ~ label {
+      opacity: 0.8;
+      transform: scale(0.85) translateY(-0.75rem) translateX(-0.15rem);
+    }
+
+    /* Input Group Styling */
+    .input-group-text {
+      background-color: #f0f7ff;
+      color: var(--dark-green);
+      border: none;
+      border-radius: 12px 0 0 12px;
+      padding: 0 15px;
+    }
+
+    .input-group .form-control {
+      border-radius: 0 12px 12px 0;
+    }
+
+    /* Field Sets & Sections */
+    .form-section {
+      position: relative;
+      padding: 20px;
+      margin-bottom: 25px;
+      border-radius: 15px;
+      background-color: #fcfcfc;
+      border-left: 4px solid var(--primary-color);
+    }
+
+    .form-section-title {
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      background-color: var(--primary-color);
+      color: white;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 30px;
+      padding: 12px 30px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      border: none;
+    }
+
+    .btn-primary:hover, .btn-primary:focus {
+      background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 184, 148, 0.3);
+    }
+
+    .btn-secondary {
+      background-color: #f1f1f1;
+      color: #555;
+      border: none;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e0e0e0;
+      color: #333;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-group {
+      gap: 15px;
+      width: 100%;
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Custom Checkbox */
+    .form-check {
+      margin-top: 20px;
+      padding-left: 2rem;
+    }
+
+    .form-check-input {
+      width: 22px;
+      height: 22px;
+      margin-top: 0.15em;
+      border: 2px solid #ddd;
+      background-color: #fff;
+      border-radius: 6px;
+      margin-left: -2rem;
+      cursor: pointer;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .form-check-label {
+      color: #555;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding-left: 0.5rem;
+    }
+
+    /* Card Design */
+    .card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-body {
+      padding: 30px;
+    }
+
+    /* Alert Styling */
+    .alert {
+      border-radius: 12px;
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      border: none;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .alert-success {
+      background-color: rgba(0, 200, 81, 0.1);
+      color: #00b894;
+    }
+
+    .alert-danger {
+      background-color: rgba(255, 107, 107, 0.1);
+      color: #ff6b6b;
+    }
+
+    /* Icons */
+    .icon-container {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      margin-right: 15px;
+      box-shadow: 0 4px 10px rgba(0, 184, 148, 0.25);
+    }
+
+    /* Password strength indicator */
+    .password-strength {
+      height: 6px;
+      margin-top: 10px;
+      border-radius: 10px;
+      transition: all 0.3s;
+      background-color: #eee;
+      overflow: hidden;
+    }
+
+    .strength-weak {
+      background-color: #ff6b6b;
+      width: 33%;
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    .strength-medium {
+      background-color: #feca57;
+      width: 66%;
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    .strength-strong {
+      background-color: #1dd1a1;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    /* Animations and effects */
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .pulse-effect {
+      animation: pulse 2s infinite;
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      color: #adb5bd;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus ~ .input-icon {
+      color: var(--primary-color);
+    }
+
+    /* Label Animations */
+    .floating-label {
+      position: absolute;
+      pointer-events: none;
+      left: 15px;
+      top: 18px;
+      transition: 0.2s ease all;
+      color: #adb5bd;
+    }
+
+    .form-control:focus ~ .floating-label,
+    .form-control:not(:placeholder-shown) ~ .floating-label {
+      top: 5px;
+      left: 15px;
+      font-size: 11px;
+      color: var(--primary-color);
+      font-weight: 600;
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-5">
+  <div class="form-header">
+    <h2><i class="fas fa-user-plus me-2"></i>Ajouter un Patient</h2>
+    <p>Complétez le formulaire pour enregistrer un nouveau patient dans notre système</p>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-circle me-2"></i><span th:text="${error}"></span>
+  </div>
+
+  <div th:if="${success}" class="alert alert-success" role="alert">
+    <i class="fas fa-check-circle me-2"></i><span th:text="${success}"></span>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body">
+      <form th:action="@{/patients/save}" th:object="${patient}" method="post" class="needs-validation" novalidate>
+        <!-- Section Informations personnelles -->
+        <div class="form-section mb-4">
+          <span class="form-section-title">Informations personnelles</span>
+          <div class="row mt-3">
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="text" class="form-control" id="nomP" th:field="*{nomP}" required
+                       minlength="2" maxlength="50" placeholder=" ">
+                <label for="nomP" class="floating-label">Nom</label>
+                <i class="fas fa-user input-icon"></i>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('nomP')}" th:errors="*{nomP}">
+                  Le nom est requis (2-50 caractères)
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="text" class="form-control" id="prenomP" th:field="*{prenomP}" required
+                       minlength="2" maxlength="50" placeholder=" ">
+                <label for="prenomP" class="floating-label">Prénom</label>
+                <i class="fas fa-user input-icon"></i>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('prenomP')}" th:errors="*{prenomP}">
+                  Le prénom est requis (2-50 caractères)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Contact -->
+        <div class="form-section mb-4">
+          <span class="form-section-title">Coordonnées</span>
+          <div class="row mt-3">
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="text" class="form-control" id="numeroP" th:field="*{numeroP}" required
+                       minlength="8" maxlength="15" placeholder=" ">
+                <label for="numeroP" class="floating-label">Numéro de téléphone</label>
+                <i class="fas fa-phone input-icon"></i>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('numeroP')}" th:errors="*{numeroP}">
+                  Le numéro de téléphone est requis (8-15 chiffres)
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="email" class="form-control" id="email" th:field="*{email}" required maxlength="100" placeholder=" ">
+                <label for="email" class="floating-label">Email</label>
+                <i class="fas fa-envelope input-icon"></i>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
+                  L'email est requis et doit être valide
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Sécurité -->
+        <div class="form-section mb-4">
+          <span class="form-section-title">Sécurité</span>
+          <div class="row mt-3">
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="password" class="form-control" id="password" th:field="*{password}" required minlength="6" placeholder=" ">
+                <label for="password" class="floating-label">Mot de passe</label>
+                <i class="fas fa-lock input-icon"></i>
+                <div class="password-strength" id="passwordStrength">
+                  <div id="strengthBar"></div>
+                </div>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
+                  Le mot de passe doit contenir au moins 6 caractères
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <div class="position-relative">
+                <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required placeholder=" ">
+                <label for="confirmPassword" class="floating-label">Confirmer le mot de passe</label>
+                <i class="fas fa-lock input-icon"></i>
+                <div class="invalid-feedback">
+                  Les mots de passe doivent correspondre
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+          <label class="form-check-label" for="acceptTerms">
+            J'accepte les termes et conditions
+          </label>
+          <div class="invalid-feedback">
+            Vous devez accepter les termes et conditions pour continuer
+          </div>
+        </div>
+
+        <div class="form-group">
+          <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+        </div>
+      </form>
+
+      <div class="login-link">
+        <p>Vous avez déjà un compte? <a th:href="@{/patients/login}">Se connecter</a></p>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Script pour la validation côté client
+  (function () {
+    'use strict'
+
+    // Récupération des formulaires à valider
+    var forms = document.querySelectorAll('.needs-validation')
+
+    // Validation personnalisée pour la confirmation du mot de passe
+    var password = document.getElementById("password")
+    var confirmPassword = document.getElementById("confirmPassword")
+    var passwordStrength = document.getElementById("passwordStrength")
+
+    function validatePassword() {
+      if (password.value != confirmPassword.value) {
+        confirmPassword.setCustomValidity("Les mots de passe ne correspondent pas");
+      } else {
+        confirmPassword.setCustomValidity("");
+      }
+    }
+
+    function checkPasswordStrength() {
+      var strength = 0;
+      if (password.value.length >= 6) strength += 1;
+      if (password.value.length >= 10) strength += 1;
+      if (/[A-Z]/.test(password.value) && /[a-z]/.test(password.value)) strength += 1;
+      if (/[0-9]/.test(password.value)) strength += 1;
+      if (/[^A-Za-z0-9]/.test(password.value)) strength += 1;
+
+      passwordStrength.className = "password-strength";
+      if (strength <= 2) {
+        passwordStrength.classList.add("strength-weak");
+      } else if (strength <= 4) {
+        passwordStrength.classList.add("strength-medium");
+      } else {
+        passwordStrength.classList.add("strength-strong");
+      }
+    }
+
+    password.onchange = validatePassword;
+    password.onkeyup = checkPasswordStrength;
+    confirmPassword.onkeyup = validatePassword;
+
+    // Ajouter des effets d'animation aux champs du formulaire
+    const formInputs = document.querySelectorAll('.animate-field');
+    formInputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('focused');
+      });
+      input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('focused');
+      });
+    });
+
+    // Boucle pour empêcher la soumission et déclencher la validation
+    Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+              form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                  event.preventDefault()
+                  event.stopPropagation()
+                }
+
+                form.classList.add('was-validated')
+              }, false)
+            })
+  })()
+</script>
+
+</body>
+</html>

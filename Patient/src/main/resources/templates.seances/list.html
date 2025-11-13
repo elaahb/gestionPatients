@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main-layout}">
+<head>
+    <meta charset="UTF-8">
+    <title>Liste des Séances</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .table-container {
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .table-header {
+            background-color: #4e73df;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table-body {
+            padding: 0;
+            background-color: white;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        .btn-add {
+            background-color: #2e59d9;
+            border-color: #2653d4;
+            padding: 8px 16px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            background-color: #224abe;
+            color: white;
+        }
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fc;
+        }
+        .pagination {
+            margin-top: 20px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Liste des Séances</h1>
+            <a href="/seances/add-form" class="btn-add">
+                <i class="fas fa-plus"></i> Nouvelle Séance
+            </a>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <span>Séances Programmées</span>
+            </div>
+            <div class="table-body">
+                <table class="table table-hover table-striped mb-0">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Soin</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="seance : ${seances}">
+                        <td th:text="${seance.id}"></td>
+                        <td th:text="${seance.patient.prenomP + ' ' + seance.patient.nomP}"></td>
+                        <td th:text="${seance.soin.designation}"></td>
+                        <td th:text="${#temporals.format(seance.dateSoin, 'dd/MM/yyyy')}"></td>
+                        <td class="action-buttons">
+                            <a class="btn btn-primary btn-sm" th:href="@{/seances/edit/{id}(id=${seance.id})}">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a class="btn btn-danger btn-sm" th:href="@{/seances/delete/{id}(id=${seance.id})}"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette séance ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination si nécessaire -->
+        <nav aria-label="Page navigation" th:if="${false}">
+            <ul class="pagination">
+                <li class="page-item">
+                    <a class="page-link" href="#" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+</body>
+</html>
